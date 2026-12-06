@@ -61,13 +61,21 @@ function formatTime(ts: number): string {
 
 function LocalOnlyBanner({ message, suggestion }: { message: string; suggestion?: string }) {
   return (
-    <div className="flex items-start gap-3 px-4 py-3 rounded-xl border border-amber-400/20 bg-amber-400/5 text-xs mb-4">
-      <span className="text-amber-400 text-base leading-none mt-0.5 flex-shrink-0">⚠️</span>
+    <div className="flex items-start gap-3 px-4 py-3 rounded-xl border border-wood-400/20 bg-wood-400/5 text-xs mb-4">
+      <span className="text-wood-400 text-base leading-none mt-0.5 flex-shrink-0">⚠️</span>
       <div>
-        <p className="text-amber-400/80 font-medium">{message}</p>
+        <p className="text-wood-400/80 font-medium">{message}</p>
         {suggestion && <p className="text-white/35 mt-0.5">{suggestion}</p>}
       </div>
     </div>
+  );
+}
+
+// Light round badge behind an emoji icon, so dark emoji (e.g. the brown violin) stay visible on the dark forest background
+function IconBadge({ icon, size = "sm" }: { icon: string; size?: "sm" | "lg" }) {
+  const dims = size === "lg" ? "w-16 h-16 text-4xl" : "w-7 h-7 text-base";
+  return (
+    <span className={`inline-flex items-center justify-center rounded-full bg-[#efe6d2] shadow-sm ${dims}`}>{icon}</span>
   );
 }
 
@@ -75,7 +83,7 @@ function LyricsDisplay({ text }: { text: string }) {
   return (
     <div className="space-y-1 font-mono text-sm leading-relaxed">
       {text.split("\n").map((line, i) => (
-        <div key={i} className={/【.*?】/.test(line) ? "text-amber-400 font-semibold mt-5 first:mt-0 tracking-widest text-xs" : "text-white/90"}>
+        <div key={i} className={/【.*?】/.test(line) ? "text-wood-400 font-semibold mt-5 first:mt-0 tracking-widest text-xs" : "text-white/90"}>
           {line || " "}
         </div>
       ))}
@@ -98,7 +106,7 @@ function ClassicalDisplay({ info }: { info: ClassicalInfo }) {
     <div className="space-y-5">
       <div>
         <h3 className="text-xl font-bold text-white leading-tight">{info.piece || "Unknown piece"}</h3>
-        {info.opus && <p className="text-amber-400/70 text-sm mt-1">{info.opus}</p>}
+        {info.opus && <p className="text-wood-400/70 text-sm mt-1">{info.opus}</p>}
       </div>
 
       <div className="grid grid-cols-2 gap-x-6 gap-y-4">
@@ -384,12 +392,12 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen text-white" style={{ backgroundColor: "#0d0818" }}>
+    <div className="min-h-screen text-white" style={{ backgroundColor: "#0f1a13" }}>
       <header className="border-b border-white/10 px-6 py-5">
         <div className="max-w-6xl mx-auto flex items-center gap-3">
           <span className="text-2xl">🎵</span>
           <div>
-            <h1 className="text-xl font-bold text-amber-400 tracking-wide">词曲生成器</h1>
+            <h1 className="text-xl font-bold text-wood-400 tracking-wide">词曲生成器</h1>
             <p className="text-xs text-white/40 tracking-widest uppercase">Mandarin Lyrics Generator</p>
           </div>
         </div>
@@ -397,10 +405,10 @@ export default function Home() {
 
       <main className="max-w-6xl mx-auto px-6 py-8">
         {/* Tabs */}
-        <div className="flex gap-1 mb-8 p-1 rounded-xl border border-white/10 w-fit" style={{ backgroundColor: "#1a0f2e" }}>
+        <div className="flex gap-1 mb-8 p-1 rounded-xl border border-white/10 w-fit" style={{ backgroundColor: "#1c2b20" }}>
           {(["upload", "generate", "identify", "history"] as Tab[]).map((tab) => (
             <button key={tab} onClick={() => { setActiveTab(tab); setEditMode(false); }}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab ? "bg-amber-400 text-black" : "text-white/50 hover:text-white/80"}`}>
+              className={`px-5 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab ? "bg-wood-400 text-black" : "text-white/50 hover:text-white/80"}`}>
               {tab === "upload" && "上传歌曲 Upload"}
               {tab === "generate" && "生成歌词 Generate"}
               {tab === "identify" && "识别音乐 Identify"}
@@ -414,34 +422,90 @@ export default function Home() {
           ))}
         </div>
 
+        {/* ── Singlish bar — full width under the tabs, so it is visible before the panels on every screen size ── */}
+        {(activeTab === "generate" || activeTab === "upload") && !classicalResult && (
+          <div className="mb-6 rounded-2xl border border-red-500/40 overflow-hidden" style={{ backgroundColor: "rgba(239,51,64,0.10)" }}>
+            {/* Title row */}
+            <div className="px-5 py-2.5 flex items-center justify-between border-b border-red-500/10">
+              <div className="flex items-center gap-2">
+                <span>🇸🇬</span>
+                <span className="font-black text-xs tracking-widest text-red-400 uppercase">Singlish lah!</span>
+                <span className="text-white/15 text-xs">· Mistral AI</span>
+              </div>
+              <div className="hidden sm:flex gap-1">
+                {["lah", "shiok", "walao", "sian", "lor"].map((w) => (
+                  <span key={w} className="text-xs px-1.5 py-0.5 rounded-full border border-red-500/20 text-red-400/40">{w}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Action row */}
+            <div className="px-5 py-3">
+              {!rightPanelLyrics || isGenerating ? (
+                <div className="flex items-center gap-3">
+                  <button disabled className="flex-shrink-0 py-1.5 px-3 rounded-lg border border-red-500/15 text-red-400/25 text-xs font-bold cursor-not-allowed">
+                    🇸🇬 Translate
+                  </button>
+                  <p className="text-white/20 text-xs italic">Generate or upload lyrics first, then can press lah~</p>
+                </div>
+              ) : translateStatus === "idle" || translateStatus === "error" ? (
+                <div>
+                  <button onClick={() => translateToSinglish(rightPanelLyrics)}
+                    className="w-full py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-black hover:bg-red-500/20 active:scale-[0.98] transition-all">
+                    {translateStatus === "error" ? "🇸🇬 Aiyoh, try again lah!" : "🇸🇬 Chiong! Translate to Singlish — confirm shiok one"}
+                  </button>
+                  {translateStatus === "error" && singlish && (
+                    <p className="text-red-400/50 text-xs mt-2">{singlish}</p>
+                  )}
+                </div>
+              ) : translateStatus === "loading" ? (
+                <div className="flex items-center gap-2 text-xs text-red-400/50">
+                  <span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span className="italic">Wah, translating liao... wait leh~</span>
+                </div>
+              ) : null}
+
+              {translateStatus === "done" && singlish && (
+                <div className="mt-2 max-h-48 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-red-400/40 italic">Your lyrics, Singlish style lor 😄</span>
+                    <button onClick={() => { setSinglish(""); setTranslateStatus("idle"); }}
+                      className="text-white/20 hover:text-red-400/50 text-xs transition-colors">✕</button>
+                  </div>
+                  <LyricsDisplay text={singlish} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* ── Left panel ── */}
           <div className="flex flex-col gap-6">
 
             {/* Upload tab */}
             {activeTab === "upload" && (
-              <div className="rounded-2xl p-6 border border-white/10" style={{ backgroundColor: "#1a0f2e" }}>
+              <div className="rounded-2xl p-6 border border-white/10" style={{ backgroundColor: "#1c2b20" }}>
 
                 {/* Step 1 — Mode */}
                 <p className="text-xs text-white/30 uppercase tracking-widest mb-2">1 · 选择类型 Type</p>
                 <div className="grid grid-cols-2 gap-2 mb-5">
                   <button onClick={() => setClassicalMode(false)}
                     className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-semibold transition-all ${
-                      !classicalMode ? "bg-amber-400 border-amber-400 text-black" : "border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
+                      !classicalMode ? "bg-wood-400 border-wood-400 text-black" : "border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
                     }`}>
-                    <span>🎵</span> 歌词 Lyrics
+                    <IconBadge icon="🎵" /> 歌词 Lyrics
                   </button>
                   <button onClick={() => setClassicalMode(true)}
                     className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-semibold transition-all ${
-                      classicalMode ? "bg-violet-500 border-violet-500 text-white" : "border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
+                      classicalMode ? "bg-moss-500 border-moss-500 text-white" : "border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
                     }`}>
-                    <span>🎻</span> 古典 Classical
+                    <IconBadge icon="🎻" /> 古典 Classical
                   </button>
                 </div>
 
                 {/* Step 2 — Source */}
                 <p className="text-xs text-white/30 uppercase tracking-widest mb-2">2 · 音频来源 Source</p>
-                <div className="flex gap-1 mb-4 p-1 rounded-lg border border-white/10 w-fit" style={{ backgroundColor: "#0d0818" }}>
+                <div className="flex gap-1 mb-4 p-1 rounded-lg border border-white/10 w-fit" style={{ backgroundColor: "#0f1a13" }}>
                   {(["file", "link"] as UploadMode[]).map((m) => (
                     <button key={m} onClick={() => setUploadMode(m)}
                       className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${uploadMode === m ? "bg-white/15 text-white" : "text-white/40 hover:text-white/60"}`}>
@@ -455,8 +519,8 @@ export default function Home() {
                     <div onClick={() => fileInputRef.current?.click()}
                       onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                       onDragLeave={() => setDragOver(false)} onDrop={handleDrop}
-                      className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all ${dragOver ? "border-amber-400/60 bg-amber-400/5" : "border-white/15 hover:border-white/30"}`}>
-                      <div className="text-4xl mb-3 opacity-40">{classicalMode ? "🎻" : "🎵"}</div>
+                      className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all ${dragOver ? "border-wood-400/60 bg-wood-400/5" : "border-white/15 hover:border-white/30"}`}>
+                      <div className="mb-3 flex justify-center opacity-80"><IconBadge size="lg" icon={classicalMode ? "🎻" : "🎵"} /></div>
                       {audioFile ? (
                         <div>
                           <p className="text-white/80 text-sm font-medium">{audioFile.name}</p>
@@ -476,8 +540,8 @@ export default function Home() {
                   <div>
                     <input type="url" value={songUrl} onChange={(e) => setSongUrl(e.target.value)}
                       placeholder={classicalMode ? "粘贴 YouTube 链接 · Paste YouTube URL..." : "粘贴 YouTube 或音频链接 · Paste YouTube or audio URL..."}
-                      className="w-full rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                      style={{ backgroundColor: "#0d0818" }} disabled={uploadStatus === "uploading"} />
+                      className="w-full rounded-lg px-4 py-3 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                      style={{ backgroundColor: "#0f1a13" }} disabled={uploadStatus === "uploading"} />
                     {isVercel && !classicalMode && (
                       <p className="text-white/20 text-xs mt-2">
                         🌐 使用 YouTube 字幕识别歌词 · Uses YouTube captions on the hosted version
@@ -494,8 +558,8 @@ export default function Home() {
                   <button onClick={transcribe} disabled={uploadStatus === "uploading"}
                     className={`w-full mt-4 py-3 rounded-xl font-semibold text-sm tracking-wide transition-all ${
                       uploadStatus === "uploading" ? "bg-white/10 text-white/40 cursor-not-allowed"
-                        : classicalMode ? "bg-violet-500 text-white hover:bg-violet-400 active:scale-[0.98]"
-                        : "bg-amber-400 text-black hover:bg-amber-300 active:scale-[0.98]"
+                        : classicalMode ? "bg-moss-500 text-white hover:bg-moss-400 active:scale-[0.98]"
+                        : "bg-wood-400 text-black hover:bg-wood-300 active:scale-[0.98]"
                     }`}>
                     {uploadStatus === "uploading" ? (
                       <span className="flex items-center justify-center gap-2">
@@ -512,14 +576,14 @@ export default function Home() {
                     <div>
                       <label className="block text-xs text-white/40 mb-1.5">歌名 Song name</label>
                       <input type="text" value={songName} onChange={(e) => setSongName(e.target.value)} placeholder="自动检测 Auto-detect"
-                        className="w-full rounded-lg px-3 py-2 text-sm text-white placeholder-white/15 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                        style={{ backgroundColor: "#0d0818" }} />
+                        className="w-full rounded-lg px-3 py-2 text-sm text-white placeholder-white/15 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                        style={{ backgroundColor: "#0f1a13" }} />
                     </div>
                     <div>
                       <label className="block text-xs text-white/40 mb-1.5">歌手 Singer</label>
                       <input type="text" value={singerName} onChange={(e) => setSingerName(e.target.value)} placeholder="自动检测 Auto-detect"
-                        className="w-full rounded-lg px-3 py-2 text-sm text-white placeholder-white/15 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                        style={{ backgroundColor: "#0d0818" }} />
+                        className="w-full rounded-lg px-3 py-2 text-sm text-white placeholder-white/15 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                        style={{ backgroundColor: "#0f1a13" }} />
                     </div>
                   </div>
                 )}
@@ -532,29 +596,29 @@ export default function Home() {
 
             {/* Generate tab */}
             {activeTab === "generate" && (
-              <div className="rounded-2xl p-6 border border-white/10" style={{ backgroundColor: "#1a0f2e" }}>
+              <div className="rounded-2xl p-6 border border-white/10" style={{ backgroundColor: "#1c2b20" }}>
                 <h2 className="text-sm font-semibold text-white/50 uppercase tracking-widest mb-5">创作设置 Settings</h2>
 
                 <div className="mb-4 grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-sm text-white/70 mb-2">歌名 <span className="text-white/30">Song name</span></label>
                     <input type="text" value={songName} onChange={(e) => setSongName(e.target.value)} placeholder="可选 Optional"
-                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                      style={{ backgroundColor: "#0d0818" }} disabled={isGenerating} />
+                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                      style={{ backgroundColor: "#0f1a13" }} disabled={isGenerating} />
                   </div>
                   <div>
                     <label className="block text-sm text-white/70 mb-2">歌手 <span className="text-white/30">Singer</span></label>
                     <input type="text" value={singerName} onChange={(e) => setSingerName(e.target.value)} placeholder="可选 Optional"
-                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                      style={{ backgroundColor: "#0d0818" }} disabled={isGenerating} />
+                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                      style={{ backgroundColor: "#0f1a13" }} disabled={isGenerating} />
                   </div>
                 </div>
 
                 <div className="mb-4">
                   <label className="block text-sm text-white/70 mb-2">主题 <span className="text-white/30">Theme</span></label>
                   <input type="text" value={theme} onChange={(e) => setTheme(e.target.value)} placeholder="例：异乡思念、初恋… e.g. longing, first love…"
-                    className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                    style={{ backgroundColor: "#0d0818" }} disabled={isGenerating} />
+                    className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                    style={{ backgroundColor: "#0f1a13" }} disabled={isGenerating} />
                 </div>
 
                 <div className="mb-4">
@@ -562,7 +626,7 @@ export default function Home() {
                   <div className="flex flex-wrap gap-2">
                     {GENRES.map((g) => (
                       <button key={g.value} onClick={() => setGenre(genre === g.value ? "" : g.value)} disabled={isGenerating}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${genre === g.value ? "bg-amber-400 text-black border-amber-400" : "border-white/15 text-white/60 hover:border-white/30 hover:text-white/80"}`}>
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${genre === g.value ? "bg-wood-400 text-black border-wood-400" : "border-white/15 text-white/60 hover:border-white/30 hover:text-white/80"}`}>
                         {g.label}
                       </button>
                     ))}
@@ -574,7 +638,7 @@ export default function Home() {
                   <div className="flex flex-wrap gap-2">
                     {MOODS.map((m) => (
                       <button key={m.value} onClick={() => setMood(mood === m.value ? "" : m.value)} disabled={isGenerating}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${mood === m.value ? "bg-purple-500 text-white border-purple-500" : "border-white/15 text-white/60 hover:border-white/30 hover:text-white/80"}`}>
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${mood === m.value ? "bg-moss-500 text-white border-moss-500" : "border-white/15 text-white/60 hover:border-white/30 hover:text-white/80"}`}>
                         {m.label}
                       </button>
                     ))}
@@ -585,12 +649,12 @@ export default function Home() {
                   <label className="block text-sm text-white/70 mb-2">特别要求 <span className="text-white/30">Custom prompt</span></label>
                   <textarea value={customPrompt} onChange={(e) => setCustomPrompt(e.target.value)}
                     placeholder="任何额外要求… e.g. include a place name, rhyme in -ao…" rows={3}
-                    className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors resize-none"
-                    style={{ backgroundColor: "#0d0818" }} disabled={isGenerating} />
+                    className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors resize-none"
+                    style={{ backgroundColor: "#0f1a13" }} disabled={isGenerating} />
                 </div>
 
                 <button onClick={generate}
-                  className={`w-full py-3 rounded-xl font-semibold text-sm tracking-wide transition-all ${isGenerating ? "bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30" : generateStatus === "error" ? "bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30" : "bg-amber-400 text-black hover:bg-amber-300 active:scale-[0.98]"}`}>
+                  className={`w-full py-3 rounded-xl font-semibold text-sm tracking-wide transition-all ${isGenerating ? "bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30" : generateStatus === "error" ? "bg-red-500/20 text-red-400 border border-red-500/30 hover:bg-red-500/30" : "bg-wood-400 text-black hover:bg-wood-300 active:scale-[0.98]"}`}>
                   {generateStatus === "thinking" && <span className="flex items-center justify-center gap-2"><span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />正在构思 Thinking...</span>}
                   {generateStatus === "generating" && <span className="flex items-center justify-center gap-2"><span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />正在创作 Generating...</span>}
                   {generateStatus === "error" && "✕ 生成失败，重试 Retry"}
@@ -601,7 +665,7 @@ export default function Home() {
 
             {/* Identify tab */}
             {activeTab === "identify" && (
-              <div className="rounded-2xl p-6 border border-white/10" style={{ backgroundColor: "#1a0f2e" }}>
+              <div className="rounded-2xl p-6 border border-white/10" style={{ backgroundColor: "#1c2b20" }}>
                 <h2 className="text-sm font-semibold text-white/50 uppercase tracking-widest mb-2">识别片段音乐 Identify Music</h2>
                 {isVercel && (
                   <LocalOnlyBanner
@@ -615,8 +679,8 @@ export default function Home() {
                   <label className="block text-xs text-white/40 mb-1.5">视频链接 Video URL</label>
                   <input type="url" value={identifyUrl} onChange={(e) => setIdentifyUrl(e.target.value)}
                     placeholder="YouTube 或其他视频链接 · YouTube or other video URL..."
-                    className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                    style={{ backgroundColor: "#0d0818" }} disabled={identifyStatus === "loading"} />
+                    className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                    style={{ backgroundColor: "#0f1a13" }} disabled={identifyStatus === "loading"} />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 mb-6">
@@ -624,15 +688,15 @@ export default function Home() {
                     <label className="block text-xs text-white/40 mb-1.5">开始时间 Start</label>
                     <input type="text" value={identifyStart} onChange={(e) => setIdentifyStart(e.target.value)}
                       placeholder="1:00"
-                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                      style={{ backgroundColor: "#0d0818" }} disabled={identifyStatus === "loading"} />
+                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                      style={{ backgroundColor: "#0f1a13" }} disabled={identifyStatus === "loading"} />
                   </div>
                   <div>
                     <label className="block text-xs text-white/40 mb-1.5">结束时间 End</label>
                     <input type="text" value={identifyEnd} onChange={(e) => setIdentifyEnd(e.target.value)}
                       placeholder="2:20"
-                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-amber-400/50 transition-colors"
-                      style={{ backgroundColor: "#0d0818" }} disabled={identifyStatus === "loading"} />
+                      className="w-full rounded-lg px-4 py-2.5 text-sm text-white placeholder-white/20 border border-white/10 focus:outline-none focus:border-wood-400/50 transition-colors"
+                      style={{ backgroundColor: "#0f1a13" }} disabled={identifyStatus === "loading"} />
                   </div>
                 </div>
 
@@ -640,7 +704,7 @@ export default function Home() {
                   className={`w-full py-3 rounded-xl font-semibold text-sm tracking-wide transition-all ${
                     identifyStatus === "loading" ? "bg-white/10 text-white/40 cursor-not-allowed"
                     : (!identifyUrl.trim() || !identifyStart.trim() || !identifyEnd.trim()) ? "bg-white/5 text-white/20 cursor-not-allowed"
-                    : "bg-amber-400 text-black hover:bg-amber-300 active:scale-[0.98]"
+                    : "bg-wood-400 text-black hover:bg-wood-300 active:scale-[0.98]"
                   }`}>
                   {identifyStatus === "loading" ? (
                     <span className="flex items-center justify-center gap-2">
@@ -656,7 +720,7 @@ export default function Home() {
 
             {/* History tab */}
             {activeTab === "history" && (
-              <div className="rounded-2xl border border-white/10 overflow-hidden" style={{ backgroundColor: "#1a0f2e" }}>
+              <div className="rounded-2xl border border-white/10 overflow-hidden" style={{ backgroundColor: "#1c2b20" }}>
                 <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
                   <h2 className="text-sm font-semibold text-white/50 uppercase tracking-widest">历史记录 History</h2>
                   {history.length > 0 && (
@@ -675,13 +739,13 @@ export default function Home() {
                   <div className="divide-y divide-white/5 max-h-[520px] overflow-y-auto">
                     {history.map((entry) => (
                       <div key={entry.id} onClick={() => setSelectedEntry(entry)}
-                        className={`px-6 py-4 cursor-pointer transition-all group flex items-start justify-between gap-3 ${selectedEntry?.id === entry.id ? "bg-amber-400/10 border-l-2 border-amber-400" : "hover:bg-white/5 border-l-2 border-transparent"}`}>
+                        className={`px-6 py-4 cursor-pointer transition-all group flex items-start justify-between gap-3 ${selectedEntry?.id === entry.id ? "bg-wood-400/10 border-l-2 border-wood-400" : "hover:bg-white/5 border-l-2 border-transparent"}`}>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                              entry.classical ? "bg-violet-500/20 text-violet-400"
-                              : entry.type === "upload" ? "bg-blue-500/20 text-blue-400"
-                              : "bg-purple-500/20 text-purple-400"
+                              entry.classical ? "bg-moss-500/20 text-moss-400"
+                              : entry.type === "upload" ? "bg-emerald-500/20 text-emerald-400"
+                              : "bg-wood-400/20 text-wood-300"
                             }`}>
                               {entry.classical ? "古典 Classical" : entry.type === "upload" ? "识别 Transcribed" : "生成 Generated"}
                             </span>
@@ -702,7 +766,7 @@ export default function Home() {
 
           {/* ── Right panel ── */}
           <div className="flex flex-col">
-            <div className="rounded-2xl border border-white/10 flex flex-col flex-1 min-h-[480px]" style={{ backgroundColor: "#1a0f2e" }}>
+            <div className="rounded-2xl border border-white/10 flex flex-col flex-1 min-h-[480px]" style={{ backgroundColor: "#1c2b20" }}>
               <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
                 <h2 className="text-sm font-semibold text-white/50 uppercase tracking-widest">
                   {activeTab === "upload" ? (classicalMode ? "乐曲信息 Piece Info" : "识别结果 Result")
@@ -714,7 +778,7 @@ export default function Home() {
                   <div className="flex items-center gap-2">
                     {!rightPanelClassical && activeTab !== "history" && (
                       <button onClick={() => setEditMode((v) => !v)}
-                        className={`text-xs transition-colors px-3 py-1 rounded-lg border ${editMode ? "text-amber-400 border-amber-400/30 bg-amber-400/10" : "text-white/40 hover:text-white/70 border-white/10 hover:border-white/20"}`}>
+                        className={`text-xs transition-colors px-3 py-1 rounded-lg border ${editMode ? "text-wood-400 border-wood-400/30 bg-wood-400/10" : "text-white/40 hover:text-white/70 border-white/10 hover:border-white/20"}`}>
                         {editMode ? "✓ 完成 Done" : "编辑 Edit"}
                       </button>
                     )}
@@ -734,14 +798,14 @@ export default function Home() {
                 {/* Empty states */}
                 {!rightPanelHasContent && activeTab === "upload" && uploadStatus === "idle" && (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3">
-                    <div className="text-4xl opacity-20">{classicalMode ? "🎻" : "🎤"}</div>
+                    <div className="opacity-60"><IconBadge size="lg" icon={classicalMode ? "🎻" : "🎤"} /></div>
                     <p className="text-white/20 text-sm">{classicalMode ? "上传或粘贴古典音乐链接 · Upload or paste a classical music link" : "上传歌曲，自动识别歌词 · Upload a song to extract its lyrics"}</p>
                   </div>
                 )}
                 {!rightPanelHasContent && activeTab === "upload" && uploadStatus === "uploading" && (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3">
-                    <div className="text-3xl animate-pulse">{classicalMode ? "🎻" : "🎵"}</div>
-                    <p className="text-amber-400/60 text-sm">{classicalMode ? "正在识别乐曲 Identifying piece..." : "正在识别与整理歌词 Transcribing & cleaning up..."}</p>
+                    <div className="animate-pulse"><IconBadge size="lg" icon={classicalMode ? "🎻" : "🎵"} /></div>
+                    <p className="text-wood-400/60 text-sm">{classicalMode ? "正在识别乐曲 Identifying piece..." : "正在识别与整理歌词 Transcribing & cleaning up..."}</p>
                   </div>
                 )}
                 {!rightPanelHasContent && activeTab === "generate" && generateStatus === "idle" && (
@@ -753,7 +817,7 @@ export default function Home() {
                 {!rightPanelHasContent && activeTab === "generate" && generateStatus === "thinking" && (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3">
                     <div className="text-3xl animate-pulse">✦</div>
-                    <p className="text-amber-400/60 text-sm">正在构思 Thinking...</p>
+                    <p className="text-wood-400/60 text-sm">正在构思 Thinking...</p>
                   </div>
                 )}
                 {/* Identify empty/loading/result states */}
@@ -766,7 +830,7 @@ export default function Home() {
                 {activeTab === "identify" && identifyStatus === "loading" && (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3">
                     <div className="text-3xl animate-pulse">🎵</div>
-                    <p className="text-amber-400/60 text-sm">正在下载片段并识别音乐 · Downloading clip & matching with Shazam...</p>
+                    <p className="text-wood-400/60 text-sm">正在下载片段并识别音乐 · Downloading clip & matching with Shazam...</p>
                   </div>
                 )}
                 {activeTab === "identify" && identifyResult && identifyStatus !== "loading" && (
@@ -786,7 +850,7 @@ export default function Home() {
                         <div className="flex-1 min-w-0 space-y-3">
                           <div>
                             <h3 className="text-xl font-bold text-white leading-tight">{identifyResult.title}</h3>
-                            {identifyResult.artist && <p className="text-amber-400/80 text-sm mt-0.5">{identifyResult.artist}</p>}
+                            {identifyResult.artist && <p className="text-wood-400/80 text-sm mt-0.5">{identifyResult.artist}</p>}
                           </div>
                           <div className="space-y-2">
                             <InfoRow label="专辑 Album" value={identifyResult.album} />
@@ -820,7 +884,7 @@ export default function Home() {
                     {editMode && activeTab !== "history" ? (
                       <textarea value={rightPanelLyrics}
                         onChange={(e) => { if (activeTab === "upload") setTranscription(e.target.value); else setLyrics(e.target.value); }}
-                        className="w-full h-full min-h-[360px] bg-transparent text-white/90 text-sm font-mono leading-relaxed resize-none focus:outline-none border border-white/10 rounded-lg p-3 focus:border-amber-400/30 transition-colors"
+                        className="w-full h-full min-h-[360px] bg-transparent text-white/90 text-sm font-mono leading-relaxed resize-none focus:outline-none border border-white/10 rounded-lg p-3 focus:border-wood-400/30 transition-colors"
                         spellCheck={false} />
                     ) : (
                       <div>
@@ -831,12 +895,12 @@ export default function Home() {
                               <h3 className="text-lg font-bold text-white">{activeTab !== "history" ? songName : selectedEntry?.songName}</h3>
                             )}
                             {(activeTab !== "history" ? singerName : selectedEntry?.singerName) && (
-                              <p className="text-amber-400/70 text-sm mt-0.5">{activeTab !== "history" ? singerName : selectedEntry?.singerName}</p>
+                              <p className="text-wood-400/70 text-sm mt-0.5">{activeTab !== "history" ? singerName : selectedEntry?.singerName}</p>
                             )}
                           </div>
                         )}
                         <LyricsDisplay text={rightPanelLyrics} />
-                        {isGenerating && <span className="inline-block w-0.5 h-4 bg-amber-400 animate-pulse ml-0.5 align-middle" />}
+                        {isGenerating && <span className="inline-block w-0.5 h-4 bg-wood-400 animate-pulse ml-0.5 align-middle" />}
 
 
                         {activeTab === "history" && selectedEntry && (
@@ -851,62 +915,6 @@ export default function Home() {
                 )}
               </div>
 
-              {/* ── Singlish footer — pinned inside the right panel ── */}
-              {(activeTab === "generate" || activeTab === "upload") && !classicalResult && (
-                <div className="border-t border-red-500/20 rounded-b-2xl" style={{ backgroundColor: "rgba(239,51,64,0.07)" }}>
-                  {/* Title row */}
-                  <div className="px-5 py-2.5 flex items-center justify-between border-b border-red-500/10">
-                    <div className="flex items-center gap-2">
-                      <span>🇸🇬</span>
-                      <span className="font-black text-xs tracking-widest text-red-400 uppercase">Singlish lah!</span>
-                      <span className="text-white/15 text-xs">· Mistral AI</span>
-                    </div>
-                    <div className="flex gap-1">
-                      {["lah", "shiok", "walao", "sian", "lor"].map((w) => (
-                        <span key={w} className="text-xs px-1.5 py-0.5 rounded-full border border-red-500/20 text-red-400/40">{w}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Action row */}
-                  <div className="px-5 py-3">
-                    {!rightPanelLyrics || isGenerating ? (
-                      <div className="flex items-center gap-3">
-                        <button disabled className="flex-shrink-0 py-1.5 px-3 rounded-lg border border-red-500/15 text-red-400/25 text-xs font-bold cursor-not-allowed">
-                          🇸🇬 Translate
-                        </button>
-                        <p className="text-white/20 text-xs italic">Generate or upload lyrics first, then can press lah~</p>
-                      </div>
-                    ) : translateStatus === "idle" || translateStatus === "error" ? (
-                      <div>
-                        <button onClick={() => translateToSinglish(rightPanelLyrics)}
-                          className="w-full py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-black hover:bg-red-500/20 active:scale-[0.98] transition-all">
-                          {translateStatus === "error" ? "🇸🇬 Aiyoh, try again lah!" : "🇸🇬 Chiong! Translate to Singlish — confirm shiok one"}
-                        </button>
-                        {translateStatus === "error" && singlish && (
-                          <p className="text-red-400/50 text-xs mt-2">{singlish}</p>
-                        )}
-                      </div>
-                    ) : translateStatus === "loading" ? (
-                      <div className="flex items-center gap-2 text-xs text-red-400/50">
-                        <span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        <span className="italic">Wah, translating liao... wait leh~</span>
-                      </div>
-                    ) : null}
-
-                    {translateStatus === "done" && singlish && (
-                      <div className="mt-2 max-h-48 overflow-y-auto">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs text-red-400/40 italic">Your lyrics, Singlish style lor 😄</span>
-                          <button onClick={() => { setSinglish(""); setTranslateStatus("idle"); }}
-                            className="text-white/20 hover:text-red-400/50 text-xs transition-colors">✕</button>
-                        </div>
-                        <LyricsDisplay text={singlish} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
