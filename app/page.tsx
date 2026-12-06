@@ -71,6 +71,14 @@ function LocalOnlyBanner({ message, suggestion }: { message: string; suggestion?
   );
 }
 
+// Light round badge behind an emoji icon, so dark emoji (e.g. the brown violin) stay visible on the dark forest background
+function IconBadge({ icon, size = "sm" }: { icon: string; size?: "sm" | "lg" }) {
+  const dims = size === "lg" ? "w-16 h-16 text-4xl" : "w-7 h-7 text-base";
+  return (
+    <span className={`inline-flex items-center justify-center rounded-full bg-[#efe6d2] shadow-sm ${dims}`}>{icon}</span>
+  );
+}
+
 function LyricsDisplay({ text }: { text: string }) {
   return (
     <div className="space-y-1 font-mono text-sm leading-relaxed">
@@ -414,6 +422,62 @@ export default function Home() {
           ))}
         </div>
 
+        {/* ── Singlish bar — full width under the tabs, so it is visible before the panels on every screen size ── */}
+        {(activeTab === "generate" || activeTab === "upload") && !classicalResult && (
+          <div className="mb-6 rounded-2xl border border-red-500/40 overflow-hidden" style={{ backgroundColor: "rgba(239,51,64,0.10)" }}>
+            {/* Title row */}
+            <div className="px-5 py-2.5 flex items-center justify-between border-b border-red-500/10">
+              <div className="flex items-center gap-2">
+                <span>🇸🇬</span>
+                <span className="font-black text-xs tracking-widest text-red-400 uppercase">Singlish lah!</span>
+                <span className="text-white/15 text-xs">· Mistral AI</span>
+              </div>
+              <div className="flex gap-1">
+                {["lah", "shiok", "walao", "sian", "lor"].map((w) => (
+                  <span key={w} className="text-xs px-1.5 py-0.5 rounded-full border border-red-500/20 text-red-400/40">{w}</span>
+                ))}
+              </div>
+            </div>
+
+            {/* Action row */}
+            <div className="px-5 py-3">
+              {!rightPanelLyrics || isGenerating ? (
+                <div className="flex items-center gap-3">
+                  <button disabled className="flex-shrink-0 py-1.5 px-3 rounded-lg border border-red-500/15 text-red-400/25 text-xs font-bold cursor-not-allowed">
+                    🇸🇬 Translate
+                  </button>
+                  <p className="text-white/20 text-xs italic">Generate or upload lyrics first, then can press lah~</p>
+                </div>
+              ) : translateStatus === "idle" || translateStatus === "error" ? (
+                <div>
+                  <button onClick={() => translateToSinglish(rightPanelLyrics)}
+                    className="w-full py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-black hover:bg-red-500/20 active:scale-[0.98] transition-all">
+                    {translateStatus === "error" ? "🇸🇬 Aiyoh, try again lah!" : "🇸🇬 Chiong! Translate to Singlish — confirm shiok one"}
+                  </button>
+                  {translateStatus === "error" && singlish && (
+                    <p className="text-red-400/50 text-xs mt-2">{singlish}</p>
+                  )}
+                </div>
+              ) : translateStatus === "loading" ? (
+                <div className="flex items-center gap-2 text-xs text-red-400/50">
+                  <span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span className="italic">Wah, translating liao... wait leh~</span>
+                </div>
+              ) : null}
+
+              {translateStatus === "done" && singlish && (
+                <div className="mt-2 max-h-48 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs text-red-400/40 italic">Your lyrics, Singlish style lor 😄</span>
+                    <button onClick={() => { setSinglish(""); setTranslateStatus("idle"); }}
+                      className="text-white/20 hover:text-red-400/50 text-xs transition-colors">✕</button>
+                  </div>
+                  <LyricsDisplay text={singlish} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* ── Left panel ── */}
           <div className="flex flex-col gap-6">
@@ -429,13 +493,13 @@ export default function Home() {
                     className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-semibold transition-all ${
                       !classicalMode ? "bg-wood-400 border-wood-400 text-black" : "border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
                     }`}>
-                    <span>🎵</span> 歌词 Lyrics
+                    <IconBadge icon="🎵" /> 歌词 Lyrics
                   </button>
                   <button onClick={() => setClassicalMode(true)}
                     className={`flex items-center justify-center gap-2 py-3 rounded-xl border text-sm font-semibold transition-all ${
                       classicalMode ? "bg-moss-500 border-moss-500 text-white" : "border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
                     }`}>
-                    <span>🎻</span> 古典 Classical
+                    <IconBadge icon="🎻" /> 古典 Classical
                   </button>
                 </div>
 
@@ -456,7 +520,7 @@ export default function Home() {
                       onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                       onDragLeave={() => setDragOver(false)} onDrop={handleDrop}
                       className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all ${dragOver ? "border-wood-400/60 bg-wood-400/5" : "border-white/15 hover:border-white/30"}`}>
-                      <div className="text-4xl mb-3 opacity-40">{classicalMode ? "🎻" : "🎵"}</div>
+                      <div className="mb-3 flex justify-center opacity-80"><IconBadge size="lg" icon={classicalMode ? "🎻" : "🎵"} /></div>
                       {audioFile ? (
                         <div>
                           <p className="text-white/80 text-sm font-medium">{audioFile.name}</p>
@@ -730,73 +794,17 @@ export default function Home() {
                 )}
               </div>
 
-              {/* ── Singlish bar — pinned at the top of the right panel so it is easy to find ── */}
-              {(activeTab === "generate" || activeTab === "upload") && !classicalResult && (
-                <div className="border-b border-red-500/20" style={{ backgroundColor: "rgba(239,51,64,0.07)" }}>
-                  {/* Title row */}
-                  <div className="px-5 py-2.5 flex items-center justify-between border-b border-red-500/10">
-                    <div className="flex items-center gap-2">
-                      <span>🇸🇬</span>
-                      <span className="font-black text-xs tracking-widest text-red-400 uppercase">Singlish lah!</span>
-                      <span className="text-white/15 text-xs">· Mistral AI</span>
-                    </div>
-                    <div className="flex gap-1">
-                      {["lah", "shiok", "walao", "sian", "lor"].map((w) => (
-                        <span key={w} className="text-xs px-1.5 py-0.5 rounded-full border border-red-500/20 text-red-400/40">{w}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Action row */}
-                  <div className="px-5 py-3">
-                    {!rightPanelLyrics || isGenerating ? (
-                      <div className="flex items-center gap-3">
-                        <button disabled className="flex-shrink-0 py-1.5 px-3 rounded-lg border border-red-500/15 text-red-400/25 text-xs font-bold cursor-not-allowed">
-                          🇸🇬 Translate
-                        </button>
-                        <p className="text-white/20 text-xs italic">Generate or upload lyrics first, then can press lah~</p>
-                      </div>
-                    ) : translateStatus === "idle" || translateStatus === "error" ? (
-                      <div>
-                        <button onClick={() => translateToSinglish(rightPanelLyrics)}
-                          className="w-full py-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-black hover:bg-red-500/20 active:scale-[0.98] transition-all">
-                          {translateStatus === "error" ? "🇸🇬 Aiyoh, try again lah!" : "🇸🇬 Chiong! Translate to Singlish — confirm shiok one"}
-                        </button>
-                        {translateStatus === "error" && singlish && (
-                          <p className="text-red-400/50 text-xs mt-2">{singlish}</p>
-                        )}
-                      </div>
-                    ) : translateStatus === "loading" ? (
-                      <div className="flex items-center gap-2 text-xs text-red-400/50">
-                        <span className="inline-block w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                        <span className="italic">Wah, translating liao... wait leh~</span>
-                      </div>
-                    ) : null}
-
-                    {translateStatus === "done" && singlish && (
-                      <div className="mt-2 max-h-48 overflow-y-auto">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs text-red-400/40 italic">Your lyrics, Singlish style lor 😄</span>
-                          <button onClick={() => { setSinglish(""); setTranslateStatus("idle"); }}
-                            className="text-white/20 hover:text-red-400/50 text-xs transition-colors">✕</button>
-                        </div>
-                        <LyricsDisplay text={singlish} />
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
               <div ref={lyricsRef} className="flex-1 overflow-y-auto px-6 py-5">
                 {/* Empty states */}
                 {!rightPanelHasContent && activeTab === "upload" && uploadStatus === "idle" && (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3">
-                    <div className="text-4xl opacity-20">{classicalMode ? "🎻" : "🎤"}</div>
+                    <div className="opacity-60"><IconBadge size="lg" icon={classicalMode ? "🎻" : "🎤"} /></div>
                     <p className="text-white/20 text-sm">{classicalMode ? "上传或粘贴古典音乐链接 · Upload or paste a classical music link" : "上传歌曲，自动识别歌词 · Upload a song to extract its lyrics"}</p>
                   </div>
                 )}
                 {!rightPanelHasContent && activeTab === "upload" && uploadStatus === "uploading" && (
                   <div className="h-full flex flex-col items-center justify-center text-center gap-3">
-                    <div className="text-3xl animate-pulse">{classicalMode ? "🎻" : "🎵"}</div>
+                    <div className="animate-pulse"><IconBadge size="lg" icon={classicalMode ? "🎻" : "🎵"} /></div>
                     <p className="text-wood-400/60 text-sm">{classicalMode ? "正在识别乐曲 Identifying piece..." : "正在识别与整理歌词 Transcribing & cleaning up..."}</p>
                   </div>
                 )}
