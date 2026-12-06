@@ -432,7 +432,7 @@ export default function Home() {
                 <span className="font-black text-xs tracking-widest text-red-400 uppercase">Singlish lah!</span>
                 <span className="text-white/15 text-xs">· Mistral AI</span>
               </div>
-              <div className="flex gap-1">
+              <div className="hidden sm:flex gap-1">
                 {["lah", "shiok", "walao", "sian", "lor"].map((w) => (
                   <span key={w} className="text-xs px-1.5 py-0.5 rounded-full border border-red-500/20 text-red-400/40">{w}</span>
                 ))}
